@@ -2,6 +2,7 @@ from src.sim.sim import ArmEnv
 
 def run():
     env = ArmEnv()
-    for i in range(10000):
-        env.step()
+    action = [0, 0, 0, 0.1, 0, 0]
+    for i in range(1000):
+        env.step(action)
     env.close()

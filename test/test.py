@@ -5,11 +5,8 @@ import os
 import torch
 
 def run():
-
     
     os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
-
-
     # Load Processor & VLA
     processor = AutoProcessor.from_pretrained("openvla/openvla-7b", trust_remote_code=True)
     vla = AutoModelForVision2Seq.from_pretrained(
