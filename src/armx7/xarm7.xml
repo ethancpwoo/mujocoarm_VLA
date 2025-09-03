@@ -197,6 +197,6 @@
   </actuator>
 
   <keyframe>
-    <key name="home" qpos="0 -.247 0 .909 0 1.15644 0 0 0 0 0 0 0" ctrl="0 -.247 0 .909 0 1.15644 0 0"/>
+    <key name="home" qpos="0 -.247 0 .909 0 1.15644 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 -.247 0 .909 0 1.15644 0 0"/>
   </keyframe>
 </mujoco>

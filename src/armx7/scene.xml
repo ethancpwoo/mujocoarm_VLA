@@ -20,5 +20,16 @@
     <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
     <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
     <geom type="cylinder" size=".06 .06" pos="0 0 .06" rgba="1 1 1 1"/>
+    <body name="cube" pos="0.4 0 0.02">
+        <freejoint/>
+        <geom type="box" size="0.02 0.02 0.02" rgba="0.8 0.2 0.2 1" />
+    </body>
+    <camera
+        name="cam"
+        pos="-0.2 0.8 0.5"
+        euler="-1 -0.523599 3.4"
+        mode="fixed"
+        fovy="30"
+    />
   </worldbody>
 </mujoco>
