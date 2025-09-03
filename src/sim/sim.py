@@ -1,3 +1,4 @@
+import logging
 import numpy as np
 import mujoco
 import mujoco.viewer
@@ -37,6 +38,9 @@ class ArmEnv():
         self.paused = False
         args = {'cam_width': 480, 'cam_height': 480}
         self.camera = Camera(args, self.model, self.data, "cam")
+        self.logging = logging.basicConfig(filename='app.log',  # File name to store logs
+                    level=logging.DEBUG,  # Minimum level of logs to capture
+                    format='%(asctime)s - %(levelname)s - %(message)s')  # Log format
 
         self.ik = IK(self.model, self.data)
         # self.viewer =  mujoco.viewer.launch_passive(
@@ -66,8 +70,10 @@ class ArmEnv():
         return self.camera.image
 
     def step(self, action):
-        new_action = self.ik.calculate(action)
+        new_action = self.ik.calculate(action[0:6])
         self.data.ctrl[:7] = new_action
+        self.data.ctrl[7] = action[6]
+        logging.info(f"actions: {new_action}\r\n")
         # print(im)
         # print(new_action)
         # mujoco.mj_step(self.model, self.data)
