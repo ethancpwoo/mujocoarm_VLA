@@ -9,12 +9,15 @@ from src.sim.sim import ArmEnv
 NUM_EPISODES = 100
 IM_SAVE_INTERVAL = 10
 
-def run(render):
+def run(args):
     # Allows for model to fit in 8GB VRAM
     os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
     
     # Load Processor & VLA
-    processor = AutoProcessor.from_pretrained("openvla/openvla-7b", trust_remote_code=True)
+    processor = AutoProcessor.from_pretrained(
+        "openvla/openvla-7b",
+        trust_remote_code=True
+    )
     vla = AutoModelForVision2Seq.from_pretrained(
         "openvla/openvla-7b", 
         attn_implementation="sdpa",
@@ -24,7 +27,7 @@ def run(render):
     ).to("cuda:0")
 
     # Predict Action (7-DoF)
-    env = ArmEnv(render)
+    env = ArmEnv(args['render'])
     command = "pick up red block"
     prompt = f"In: What action should the robot take to {command}?\nOut:"
 
