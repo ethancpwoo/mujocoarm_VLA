@@ -1,3 +1,4 @@
+import logging
 import numpy as np
 import mujoco
 import mujoco.viewer
@@ -25,6 +26,10 @@ class ArmEnv():
         self.render = render
         args = {'cam_width': 480, 'cam_height': 480}
         self.camera = Camera(args, self.model, self.data, "cam")
+        self.logging = logging.basicConfig(filename='app.log',  # File name to store logs
+                    level=logging.DEBUG,  # Minimum level of logs to capture
+                    format='%(asctime)s - %(levelname)s - %(message)s')  # Log format
+
         self.ik = IK(self.model, self.data)
 
         for i in range(self.model.ncam):
