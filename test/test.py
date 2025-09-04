@@ -11,7 +11,7 @@ def run():
     processor = AutoProcessor.from_pretrained("openvla/openvla-7b", trust_remote_code=True)
     vla = AutoModelForVision2Seq.from_pretrained(
         "openvla/openvla-7b", 
-        attn_implementation="sdpa",  # [Optional] Requires `flash_attn`
+        attn_implementation="sdpa",
         torch_dtype=torch.bfloat16, 
         low_cpu_mem_usage=True, 
         trust_remote_code=True
@@ -25,5 +25,4 @@ def run():
     inputs = processor(prompt, image).to("cuda:0", dtype=torch.bfloat16)
     action = vla.predict_action(**inputs, unnorm_key="bridge_orig", do_sample=False)
 
-    # Execute...
     print(action)
