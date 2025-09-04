@@ -17,7 +17,9 @@ pip install -r requirements.txt
 
 Evaluates zero-shot performance of VLA models on MuJoCo arm environments.
 
-![plot](./data/test_imgs/2025-09-03 10:49:20.423581_rgb.png)
+<p align="center">
+  <img src="./data/test_imgs/2025-09-03 10:49:20.423581_rgb.png" />
+</p>
 
 Benchmarks various tasks, such as picking up cube, turning and pushing.
 
