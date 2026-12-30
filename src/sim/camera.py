@@ -79,6 +79,9 @@ class Camera:
     def image(self) -> np.ndarray:
         """Return the captured RGB image."""
         self._renderer.update_scene(self._data, camera=self.name)
+        if self._args.get("fast_camera"):
+            self._renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0
+            self._renderer.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = 0
         self._image = self._renderer.render()
         return self._image
 
@@ -102,3 +105,6 @@ class Camera:
                 cv2.cvtColor(self.image, cv2.COLOR_RGB2BGR),
             )
             cv2.imwrite(self._save_dir + f"{img_name}_seg.png", self.seg_image)
+
+    def close(self):
+        self._renderer.close()

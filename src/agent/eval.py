@@ -1,46 +1,35 @@
-from transformers import AutoModelForVision2Seq, AutoProcessor
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import torch
 from PIL import Image
 
-import os
-import torch
-
+from src.agent.openvla import MIB, load_policy, predict
 from src.sim.sim import ArmEnv
 
-NUM_EPISODES = 100
-IM_SAVE_INTERVAL = 10
 
 def run(args):
-    # Allows for model to fit in 8GB VRAM
-    os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
-    
-    # Load Processor & VLA
-    processor = AutoProcessor.from_pretrained(
-        "openvla/openvla-7b",
-        trust_remote_code=True
-    )
-    vla = AutoModelForVision2Seq.from_pretrained(
-        "openvla/openvla-7b", 
-        attn_implementation="sdpa",
-        torch_dtype=torch.bfloat16, 
-        low_cpu_mem_usage=True, 
-        trust_remote_code=True
-    ).to("cuda:0")
-
-    # Predict Action (7-DoF)
-    env = ArmEnv(args['render'])
-    command = "pick up red block"
-    prompt = f"In: What action should the robot take to {command}?\nOut:"
-
-    for i in range(NUM_EPISODES):
-        im = Image.fromarray(env.get_image())
-        if i % IM_SAVE_INTERVAL == 0:
-            env.camera.save()
-        inputs = processor(prompt, im).to("cuda:0", dtype=torch.bfloat16)
-        action = vla.predict_action(
-            **inputs, 
-            unnorm_key="bridge_orig",
-            do_sample=False
-        )
-        env.step(action)
-        
-    env.close()
+    env = ArmEnv(args)
+    frames = []
+    try:
+        policy = load_policy(args["checkpoint"], args["gpu_mib"])
+        start = env.data.body("cube").xpos.copy()
+        frame = Image.fromarray(env.get_image())
+        frames.append(frame)
+        for step in range(args["num_evals"]):
+            t0 = perf_counter()
+            action = predict(policy, frame, args["command"])
+            print(f"Step {step+1} ({perf_counter()-t0:.2f}s): "
+                  f"{np.array2string(action, precision=5)}", flush=True)
+            env.step(action)
+            frame = Image.fromarray(env.get_image())
+            frames.append(frame)
+        delta = env.data.body("cube").xpos - start
+        print(f"Cube displacement (cm): {100 * delta}")
+        print(f"Peak PyTorch CUDA allocation: {torch.cuda.max_memory_allocated() / MIB:.0f} MiB")
+        path = Path("data/img/openvla.gif")
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=200, loop=0)
+        print(f"Saved {path}")
+    finally:
+        env.close()

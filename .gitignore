@@ -205,3 +205,12 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local simulation output
+data/img/
+
+# Local OpenVLA checkpoint
+.models/
+
+# Generated demonstrations and local training outputs
+data/pickup/

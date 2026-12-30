@@ -70,3 +70,6 @@ tzdata==2025.2
 urllib3==2.5.0
 virtualenv==20.34.0
 zipp==3.23.0
+
+gymnasium==1.2.2
+accelerate==0.33.0
